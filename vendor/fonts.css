@@ -1,1 +1,14 @@
-
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/mono-latin-400.woff2') format('woff2');}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/mono-latin-500.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/myanmar-myanmar-400.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/myanmar-latin-400.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/myanmar-myanmar-500.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:500;font-display:swap;src:url('fonts/myanmar-latin-500.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/myanmar-myanmar-600.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/myanmar-latin-600.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/myanmar-myanmar-700.woff2') format('woff2');}
+@font-face{font-family:'Noto Sans Myanmar';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/myanmar-latin-700.woff2') format('woff2');}
+@font-face{font-family:'Sora';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/sora-latin-400.woff2') format('woff2');}
+@font-face{font-family:'Sora';font-style:normal;font-weight:600;font-display:swap;src:url('fonts/sora-latin-600.woff2') format('woff2');}
+@font-face{font-family:'Sora';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/sora-latin-700.woff2') format('woff2');}
+@font-face{font-family:'Sora';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/sora-latin-800.woff2') format('woff2');}
