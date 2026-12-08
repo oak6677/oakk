@@ -1,5 +1,5 @@
 {
-  "trial": "on",
+  "trial": "off",
   "subscription": "on",
   "note": "Oak_K VPN - owner edits this on GitHub. trial = on/off (အစမ်း key), subscription = on/off.",
   "key": "vless://f535e95b-e3d0-4888-941f-ce25a77dc50d@soresult.com:443?path=%2F&security=tls&alpn=http%2F1.1&encryption=none&host=full.fastspeed69.my.id&fp=chrome&type=ws&sni=full.fastspeed69.my.id#OAK"
