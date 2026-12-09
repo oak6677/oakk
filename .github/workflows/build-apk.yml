@@ -1,0 +1,99 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - '*.css'
+      - 'vendor/**'
+      - 'assets/**'
+      - 'icons/**'
+      - 'manifest.webmanifest'
+      - 'VERSION'
+      - 'key/**'
+      - 'base/Oak_K.apk'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Locate build-tools
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          test -x "$BT/apksigner" && test -x "$BT/zipalign"
+          echo "BT=$BT" >> "$GITHUB_ENV"
+
+      - name: Check versions match
+        run: |
+          set -euo pipefail
+          V=$(tr -d ' \n' < VERSION)
+          grep -q "const APP_VER = '$V'" app.js || {
+            echo "VERSION ($V) does not match APP_VER in app.js"; exit 1; }
+          echo "version $V"
+
+      - name: Patch web files into the APK
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/pk && mkdir -p /tmp/pk/apk
+          BASE=base/Oak_K.apk
+          [ -f "$BASE" ] || BASE=dist/Oak_K.apk
+          echo "base: $BASE"
+          unzip -q "$BASE" -d /tmp/pk/apk
+          A=/tmp/pk/apk/assets
+          for f in index.html app.js sw.js style.css extras.css glass.css daynight.css \
+                   splash.css perapp.css tabbar.css manifest.webmanifest download.html; do
+            if [ -f "$f" ]; then cp "$f" "$A/$f"; else echo "skip $f"; fi
+          done
+          for d in vendor icons assets; do
+            if [ -d "$d" ]; then cp -r "$d/." "$A/$d/"; fi
+          done
+          printf '%s dist/Oak_K.apk\n' "$(tr -d ' \n' < VERSION)" > "$A/version.txt"
+          find "$A" -maxdepth 1 -type f | sort
+
+      - name: Zip, align, sign
+        run: |
+          set -euo pipefail
+          cd /tmp/pk/apk
+          zip -q -r -X ../unsigned.apk .
+          cd /tmp/pk
+          "$BT/zipalign" -f 4 unsigned.apk aligned.apk
+          KS=key/oak.keystore
+          [ -f "$KS" ] || KS=oak.keystore
+          "$BT/apksigner" sign \
+            --ks "$GITHUB_WORKSPACE/$KS" \
+            --ks-pass "pass:$KEYSTORE_PASS" \
+            --key-pass "pass:$KEYSTORE_PASS" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --out Oak_K.apk aligned.apk
+          "$BT/apksigner" verify --print-certs Oak_K.apk
+          "$BT/zipalign" -c 4 Oak_K.apk
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp Oak_K.apk "$GITHUB_WORKSPACE/dist/Oak_K.apk"
+          ls -l "$GITHUB_WORKSPACE/dist/Oak_K.apk"
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS || 'oakk2026' }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'oak' }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Oak_K-apk
+          path: dist/Oak_K.apk
+
+      - name: Commit the APK
+        run: |
+          set -euo pipefail
+          git config user.name "oakk-build"
+          git config user.email "oakk-build@users.noreply.github.com"
+          git add dist/Oak_K.apk
+          if git diff --cached --quiet; then echo "APK unchanged"; exit 0; fi
+          git commit -m "build: signed APK v$(tr -d ' \n' < VERSION) [skip ci]"
+          git push
